@@ -476,8 +476,10 @@ namespace SkillBridge.Message
     {
         [global::ProtoBuf.ProtoEnum(Name = @"IDLE")]
         Idle = 0,
-        [global::ProtoBuf.ProtoEnum(Name = @"MOVE")]
-        Move = 1,
+        [global::ProtoBuf.ProtoEnum(Name = @"MOVEFWD")]
+        MoveFwd = 1,
+        [global::ProtoBuf.ProtoEnum(Name = @"MOVEBACK")]
+        MoveBack = 2,
     }
 
     [global::ProtoBuf.ProtoContract(Name = @"ENTITY_EVENT")]
