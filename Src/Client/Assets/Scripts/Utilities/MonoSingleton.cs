@@ -18,9 +18,32 @@ public abstract class MonoSingleton<T> : MonoBehaviour where T : MonoBehaviour
 
     }
 
-    void Start()
+    protected virtual void Awake()
     {
-        if (global) DontDestroyOnLoad(this.gameObject);
+        if(instance != null && instance != this)
+        {
+            Destroy(this.gameObject);
+            return;
+        }
+
+        instance = this as T;
+
+        if (global)
+        {
+            DontDestroyOnLoad(this.gameObject);
+        }
+    }
+
+    protected virtual void OnDestroy()
+    {
+        if (instance == this)
+        {
+            instance = null;
+        }
+    }
+
+    protected virtual void Start()
+    {
         this.OnStart();
     }
 

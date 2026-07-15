@@ -30,7 +30,6 @@ namespace GameServer
             UserService.Instance.Init();
             DataManager.Instance.Load();
             CharacterManager.Instance.Init();
-            MapManager.Instance.Init();
             MapService.Instance.Init();
             
             thread = new Thread(new ThreadStart(this.Update));
