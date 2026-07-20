@@ -6,6 +6,7 @@ json-excel\json-excel json Tables\ Data\
 @copy Data\SpawnRuleDefine.txt ..\Client\Data\
 @copy Data\SpawnPoint.txt ..\Client\Data\
 @copy Data\TeleporterDefine.txt ..\Client\Data\
+@copy Data\NPCDefine.txt ..\Client\Data\
 
 @copy Data\CharacterDefine.txt ..\Server\GameServer\GameServer\bin\Debug\Data
 @copy Data\MapDefine.txt ..\Server\GameServer\GameServer\bin\Debug\Data
@@ -13,5 +14,6 @@ json-excel\json-excel json Tables\ Data\
 @copy Data\SpawnRuleDefine.txt ..\Server\GameServer\GameServer\bin\Debug\Data
 @copy Data\SpawnPoint.txt ..\Server\GameServer\GameServer\bin\Debug\Data
 @copy Data\TeleporterDefine.txt ..\Server\GameServer\GameServer\bin\Debug\Data
+@copy Data\NPCDefine.txt ..\Server\GameServer\GameServer\bin\Debug\Data
 
 pause
