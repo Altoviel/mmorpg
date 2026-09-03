@@ -18,7 +18,7 @@ namespace GameServer
         public TCharacter()
         {
             this.MapID = 1;
-            this.Items = new HashSet<TCharacterItem>();
+            this.Items = new HashSet<TCharacterItems>();
         }
     
         public int ID { get; set; }
@@ -29,9 +29,11 @@ namespace GameServer
         public int MapPosX { get; set; }
         public int MapPosY { get; set; }
         public int MapPosZ { get; set; }
+        public int TCharacterItemsId { get; set; }
     
         public virtual TPlayer Player { get; set; }
+        public virtual TCharacterBag Bag { get; set; }
         [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
-        public virtual ICollection<TCharacterItem> Items { get; set; }
+        public virtual ICollection<TCharacterItems> Items { get; set; }
     }
 }

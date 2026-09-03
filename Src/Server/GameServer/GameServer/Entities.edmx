@@ -10,6 +10,7 @@
     <EntitySet Name="Players" EntityType="ExtremeWorldModel.Store.Players" store:Type="Tables" Schema="dbo" />
     <EntitySet Name="Characters" EntityType="ExtremeWorldModel.Store.Characters" store:Type="Tables" Schema="dbo" />
     <EntitySet Name="CharacterItems" EntityType="ExtremeWorldModel.Store.CharacterItems" store:Type="Tables" Schema="dbo" />
+    <EntitySet Name="CharacterBag" EntityType="ExtremeWorldModel.Store.CharacterBag" store:Type="Tables" Schema="dbo" />
     <AssociationSet Name="UserPlayer" Association="ExtremeWorldModel.Store.UserPlayer">
       <End Role="User" EntitySet="Users" />
       <End Role="Player" EntitySet="Players" />
@@ -18,9 +19,13 @@
       <End Role="Player" EntitySet="Players" />
       <End Role="Character" EntitySet="Characters" />
     </AssociationSet>
-    <AssociationSet Name="CharacterItem" Association="ExtremeWorldModel.Store.CharacterItem">
+    <AssociationSet Name="TCharacterBagTCharacter" Association="ExtremeWorldModel.Store.TCharacterBagTCharacter">
+      <End Role="TCharacterBag" EntitySet="CharacterBag" />
       <End Role="TCharacter" EntitySet="Characters" />
-      <End Role="TCharacterItem" EntitySet="CharacterItems" />
+    </AssociationSet>
+    <AssociationSet Name="TCharacterItemsTCharacter" Association="ExtremeWorldModel.Store.TCharacterItemsTCharacter">
+      <End Role="TCharacterItems" EntitySet="CharacterItems" />
+      <End Role="TCharacter" EntitySet="Characters" />
     </AssociationSet>
   </EntityContainer>
   <EntityType Name="Users">
@@ -51,6 +56,7 @@
     <Property Name="MapPosX" Type="int" Nullable="false" />
     <Property Name="MapPosY" Type="int" Nullable="false" />
     <Property Name="MapPosZ" Type="int" Nullable="false" />
+    <Property Name="TCharacterItemsId" Type="int" Nullable="false" />
     <Property Name="Player_ID" Type="int" Nullable="false" />
   </EntityType>
   <EntityType Name="CharacterItems">
@@ -58,9 +64,19 @@
       <PropertyRef Name="Id" />
     </Key>
     <Property Name="Id" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+    <Property Name="CharacterID" Type="int" Nullable="false" />
     <Property Name="ItemID" Type="int" Nullable="false" />
     <Property Name="ItemCount" Type="int" Nullable="false" />
-    <Property Name="CharacterID" Type="int" Nullable="false" />
+    <Property Name="Owner_ID" Type="int" Nullable="false" />
+  </EntityType>
+  <EntityType Name="CharacterBag">
+    <Key>
+      <PropertyRef Name="Id" />
+    </Key>
+    <Property Name="Id" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+    <Property Name="Items" Type="varbinary(max)" Nullable="false" />
+    <Property Name="Unlocked" Type="int" Nullable="false" />
+    <Property Name="Owner_ID" Type="int" Nullable="false" />
   </EntityType>
   <Association Name="UserPlayer">
     <End Role="User" Type="ExtremeWorldModel.Store.Users" Multiplicity="*" />
@@ -86,15 +102,27 @@
       </Dependent>
     </ReferentialConstraint>
   </Association>
-  <Association Name="CharacterItem">
+  <Association Name="TCharacterBagTCharacter">
+    <End Role="TCharacterBag" Type="ExtremeWorldModel.Store.CharacterBag" Multiplicity="*" />
     <End Role="TCharacter" Type="ExtremeWorldModel.Store.Characters" Multiplicity="1" />
-    <End Role="TCharacterItem" Type="ExtremeWorldModel.Store.CharacterItems" Multiplicity="*" />
     <ReferentialConstraint>
       <Principal Role="TCharacter">
         <PropertyRef Name="ID" />
       </Principal>
-      <Dependent Role="TCharacterItem">
-        <PropertyRef Name="CharacterID" />
+      <Dependent Role="TCharacterBag">
+        <PropertyRef Name="Owner_ID" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="TCharacterItemsTCharacter">
+    <End Role="TCharacterItems" Type="ExtremeWorldModel.Store.CharacterItems" Multiplicity="*" />
+    <End Role="TCharacter" Type="ExtremeWorldModel.Store.Characters" Multiplicity="1" />
+    <ReferentialConstraint>
+      <Principal Role="TCharacter">
+        <PropertyRef Name="ID" />
+      </Principal>
+      <Dependent Role="TCharacterItems">
+        <PropertyRef Name="Owner_ID" />
       </Dependent>
     </ReferentialConstraint>
   </Association>
@@ -124,10 +152,15 @@
             <End Role="Player" EntitySet="Players" />
             <End Role="Character" EntitySet="Characters" />
           </AssociationSet>
-          <EntitySet Name="CharacterItems" EntityType="ExtremeWorldModel.TCharacterItem" />
-          <AssociationSet Name="CharacterItem" Association="ExtremeWorldModel.CharacterItem">
+          <EntitySet Name="CharacterItems" EntityType="ExtremeWorldModel.TCharacterItems" />
+          <EntitySet Name="CharacterBag" EntityType="ExtremeWorldModel.TCharacterBag" />
+          <AssociationSet Name="TCharacterBagTCharacter" Association="ExtremeWorldModel.TCharacterBagTCharacter">
+            <End Role="TCharacterBag" EntitySet="CharacterBag" />
             <End Role="TCharacter" EntitySet="Characters" />
-            <End Role="TCharacterItem" EntitySet="CharacterItems" />
+          </AssociationSet>
+          <AssociationSet Name="TCharacterItemsTCharacter" Association="ExtremeWorldModel.TCharacterItemsTCharacter">
+            <End Role="TCharacterItems" EntitySet="CharacterItems" />
+            <End Role="TCharacter" EntitySet="Characters" />
           </AssociationSet>
         </EntityContainer>
         <EntityType Name="TPlayer">
@@ -154,33 +187,40 @@
           <Property Name="MapPosX" Type="Int32" Nullable="false" />
           <Property Name="MapPosY" Type="Int32" Nullable="false" />
           <Property Name="MapPosZ" Type="Int32" Nullable="false" />
-          <NavigationProperty Name="Items" Relationship="ExtremeWorldModel.CharacterItem" FromRole="TCharacter" ToRole="TCharacterItem" />
+          <Property Name="TCharacterItemsId" Type="Int32" Nullable="false" />
+          <NavigationProperty Name="Bag" Relationship="ExtremeWorldModel.TCharacterBagTCharacter" FromRole="TCharacter" ToRole="TCharacterBag" />
+          <NavigationProperty Name="Items" Relationship="ExtremeWorldModel.TCharacterItemsTCharacter" FromRole="TCharacter" ToRole="TCharacterItems" />
         </EntityType>
         <Association Name="PlayerCharacter">
           <End Type="ExtremeWorldModel.TPlayer" Role="Player" Multiplicity="1" />
           <End Type="ExtremeWorldModel.TCharacter" Role="Character" Multiplicity="*" />
         </Association>
-        <EntityType Name="TCharacterItem">
+        <EntityType Name="TCharacterItems">
           <Key>
             <PropertyRef Name="Id" />
           </Key>
           <Property Name="Id" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="CharacterID" Type="Int32" Nullable="false" />
           <Property Name="ItemID" Type="Int32" Nullable="false" />
           <Property Name="ItemCount" Type="Int32" Nullable="false" />
-          <NavigationProperty Name="Owner" Relationship="ExtremeWorldModel.CharacterItem" FromRole="TCharacterItem" ToRole="TCharacter" />
-          <Property Name="CharacterID" Type="Int32" Nullable="false" />
+          <NavigationProperty Name="Owner" Relationship="ExtremeWorldModel.TCharacterItemsTCharacter" FromRole="TCharacterItems" ToRole="TCharacter" />
         </EntityType>
-        <Association Name="CharacterItem">
+        <EntityType Name="TCharacterBag">
+          <Key>
+            <PropertyRef Name="Id" />
+          </Key>
+          <Property Name="Id" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="Items" Type="Binary" Nullable="false" />
+          <Property Name="Unlocked" Type="Int32" Nullable="false" />
+          <NavigationProperty Name="Owner" Relationship="ExtremeWorldModel.TCharacterBagTCharacter" FromRole="TCharacterBag" ToRole="TCharacter" />
+        </EntityType>
+        <Association Name="TCharacterBagTCharacter">
+          <End Type="ExtremeWorldModel.TCharacterBag" Role="TCharacterBag" Multiplicity="1" />
           <End Type="ExtremeWorldModel.TCharacter" Role="TCharacter" Multiplicity="1" />
-          <End Type="ExtremeWorldModel.TCharacterItem" Role="TCharacterItem" Multiplicity="*" />
-          <ReferentialConstraint>
-            <Principal Role="TCharacter">
-              <PropertyRef Name="ID" />
-            </Principal>
-            <Dependent Role="TCharacterItem">
-              <PropertyRef Name="CharacterID" />
-            </Dependent>
-          </ReferentialConstraint>
+        </Association>
+        <Association Name="TCharacterItemsTCharacter">
+          <End Type="ExtremeWorldModel.TCharacterItems" Role="TCharacterItems" Multiplicity="*" />
+          <End Type="ExtremeWorldModel.TCharacter" Role="TCharacter" Multiplicity="1" />
         </Association>
       </Schema>
     </edmx:ConceptualModels>
@@ -216,16 +256,26 @@
           <ScalarProperty Name="MapPosX" ColumnName="MapPosX" />
           <ScalarProperty Name="MapPosY" ColumnName="MapPosY" />
           <ScalarProperty Name="MapPosZ" ColumnName="MapPosZ" />
+          <ScalarProperty Name="TCharacterItemsId" ColumnName="TCharacterItemsId" />
         </MappingFragment>
       </EntityTypeMapping>
     </EntitySetMapping>
     <EntitySetMapping Name="CharacterItems">
-      <EntityTypeMapping TypeName="IsTypeOf(ExtremeWorldModel.TCharacterItem)">
+      <EntityTypeMapping TypeName="IsTypeOf(ExtremeWorldModel.TCharacterItems)">
         <MappingFragment StoreEntitySet="CharacterItems">
           <ScalarProperty Name="Id" ColumnName="Id" />
+          <ScalarProperty Name="CharacterID" ColumnName="CharacterID" />
           <ScalarProperty Name="ItemID" ColumnName="ItemID" />
           <ScalarProperty Name="ItemCount" ColumnName="ItemCount" />
-          <ScalarProperty Name="CharacterID" ColumnName="CharacterID" />
+        </MappingFragment>
+      </EntityTypeMapping>
+    </EntitySetMapping>
+    <EntitySetMapping Name="CharacterBag">
+      <EntityTypeMapping TypeName="IsTypeOf(ExtremeWorldModel.TCharacterBag)">
+        <MappingFragment StoreEntitySet="CharacterBag">
+          <ScalarProperty Name="Id" ColumnName="Id" />
+          <ScalarProperty Name="Items" ColumnName="Items" />
+          <ScalarProperty Name="Unlocked" ColumnName="Unlocked" />
         </MappingFragment>
       </EntityTypeMapping>
     </EntitySetMapping>
@@ -243,6 +293,22 @@
       </EndProperty>
       <EndProperty Name="Character">
         <ScalarProperty Name="ID" ColumnName="ID" />
+      </EndProperty>
+    </AssociationSetMapping>
+    <AssociationSetMapping Name="TCharacterBagTCharacter" TypeName="ExtremeWorldModel.TCharacterBagTCharacter" StoreEntitySet="CharacterBag">
+      <EndProperty Name="TCharacter">
+        <ScalarProperty Name="ID" ColumnName="Owner_ID" />
+      </EndProperty>
+      <EndProperty Name="TCharacterBag">
+        <ScalarProperty Name="Id" ColumnName="Id" />
+      </EndProperty>
+    </AssociationSetMapping>
+    <AssociationSetMapping Name="TCharacterItemsTCharacter" TypeName="ExtremeWorldModel.TCharacterItemsTCharacter" StoreEntitySet="CharacterItems">
+      <EndProperty Name="TCharacter">
+        <ScalarProperty Name="ID" ColumnName="Owner_ID" />
+      </EndProperty>
+      <EndProperty Name="TCharacterItems">
+        <ScalarProperty Name="Id" ColumnName="Id" />
       </EndProperty>
     </AssociationSetMapping>
   </EntityContainerMapping>

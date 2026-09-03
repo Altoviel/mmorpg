@@ -28,6 +28,7 @@ namespace GameServer
         public virtual DbSet<TUser> Users { get; set; }
         public virtual DbSet<TPlayer> Players { get; set; }
         public virtual DbSet<TCharacter> Characters { get; set; }
-        public virtual DbSet<TCharacterItem> CharacterItems { get; set; }
+        public virtual DbSet<TCharacterItems> CharacterItems { get; set; }
+        public virtual DbSet<TCharacterBag> CharacterBag { get; set; }
     }
 }
