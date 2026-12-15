@@ -28,7 +28,8 @@ namespace Network
             Log.Warning("Starting Listener...");
             ServerListener.Start();
 
-            MessageDistributer<NetConnection<NetSession>>.Instance.Start(8);
+            // Request handlers share one EF context and must commit in receive order.
+            MessageDistributer<NetConnection<NetSession>>.Instance.Start(1);
             Log.Warning("NetService Started");
         }
 

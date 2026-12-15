@@ -120,13 +120,15 @@ namespace Network
 
         public void ReceiveMessage(T sender ,SkillBridge.Message.NetMessage message)
         {
-            this.messageQueue.Enqueue(new MessageArgs() { sender = sender, message = message });
+            lock (messageQueue)
+                messageQueue.Enqueue(new MessageArgs() { sender = sender, message = message });
             threadEvent.Set();
         }
 
         public void Clear()
         {
-            this.messageQueue.Clear();
+            lock (messageQueue)
+                messageQueue.Clear();
         }
 
         /// <summary>
@@ -134,18 +136,22 @@ namespace Network
         /// </summary>
         public void Distribute()
         {
-            if (this.messageQueue.Count == 0)
+            MessageArgs package;
+            while (TryDequeue(out package))
             {
-                return;
-            }
-
-            while (this.messageQueue.Count > 0)
-            {
-                MessageArgs package = this.messageQueue.Dequeue();
                 if (package.message.Request != null)
                     MessageDispatch<T>.Instance.Dispatch(package.sender, package.message.Request);
                 if (package.message.Response != null)
                     MessageDispatch<T>.Instance.Dispatch(package.sender, package.message.Response);
+            }
+        }
+
+        private bool TryDequeue(out MessageArgs package)
+        {
+            lock (messageQueue)
+            {
+                package = messageQueue.Count > 0 ? messageQueue.Dequeue() : null;
+                return package != null;
             }
         }
 
@@ -178,7 +184,7 @@ namespace Network
         public void Stop()
         {
             Running = false;
-            this.messageQueue.Clear();
+            Clear();
             while (ActiveThreadCount > 0)
             {
                 threadEvent.Set();
@@ -199,13 +205,12 @@ namespace Network
                 ActiveThreadCount = Interlocked.Increment(ref ActiveThreadCount);
                 while (Running)
                 {
-                    if (this.messageQueue.Count  == 0)
+                    MessageArgs package;
+                    if (!TryDequeue(out package))
                     {
                         threadEvent.WaitOne();
-                        //Log.WarningFormat("[{0}]MessageDistribute Thread[{1}] Continue:", DateTime.Now, Thread.CurrentThread.ManagedThreadId);
                         continue;
                     }
-                    MessageArgs package = this.messageQueue.Dequeue();
                     if (package.message.Request != null)
                         MessageDispatch<T>.Instance.Dispatch(package.sender, package.message.Request);
                     if (package.message.Response != null)
